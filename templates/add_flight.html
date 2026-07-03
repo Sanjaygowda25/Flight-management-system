@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>➕ Add New Flight (Admin)</h2>
+<form method="post" style="max-width: 640px;">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Airline Name</label>
+            {{ form.airline }}
+            {{ form.airline.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Flight Number</label>
+            {{ form.flight_number }}
+            {{ form.flight_number.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Origin</label>
+            {{ form.origin }}
+            {{ form.origin.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Destination</label>
+            {{ form.destination }}
+            {{ form.destination.errors }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Departure Time</label>
+            {{ form.departure_time }}
+            {{ form.departure_time.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Arrival Time</label>
+            {{ form.arrival_time }}
+            {{ form.arrival_time.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Total Seats</label>
+            {{ form.total_seats }}
+            {{ form.total_seats.errors }}
+        </div>
+    </div>
+    <p class="text-muted">Seats are generated automatically: front rows = High price, middle = Medium, back = Low.</p>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Low Tier Price (₹)</label>
+            {{ form.price_low }}
+            {{ form.price_low.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Medium Tier Price (₹)</label>
+            {{ form.price_medium }}
+            {{ form.price_medium.errors }}
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">High Tier Price (₹)</label>
+            {{ form.price_high }}
+            {{ form.price_high.errors }}
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Flight</button>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+{% endblock %}

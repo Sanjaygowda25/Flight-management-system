@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="alert alert-success">
+    <h4>✅ Booking Confirmed!</h4>
+    Flight <strong>{{ booking.flight.airline }} {{ booking.flight.flight_number }}</strong>
+    ({{ booking.flight.origin }} → {{ booking.flight.destination }})
+</div>
+<ul class="list-group mb-3" style="max-width:480px;">
+    {% for seat in booking.seats.all %}
+    <li class="list-group-item d-flex justify-content-between">
+        Seat {{ seat.seat_number }} <span class="badge seat-{{ seat.tier }} text-dark">{{ seat.get_tier_display }}</span>
+        <span>₹{{ seat.price }}</span>
+    </li>
+    {% endfor %}
+    <li class="list-group-item d-flex justify-content-between fw-bold">
+        Total <span>₹{{ booking.total_price }}</span>
+    </li>
+</ul>
+<a href="{% url 'my_bookings' %}" class="btn btn-info">View My Bookings</a>
+<a href="{% url 'home' %}" class="btn btn-outline-secondary">Book Another Flight</a>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Bookings</h2>
+<ul class="list-group" style="max-width:640px;">
+    {% for booking in bookings %}
+    <li class="list-group-item">
+        <strong>{{ booking.flight.airline }} {{ booking.flight.flight_number }}</strong> |
+        {{ booking.flight.origin }} → {{ booking.flight.destination }} |
+        {{ booking.flight.departure_time|date:"M d, Y H:i" }}<br>
+        Seats:
+        {% for seat in booking.seats.all %}
+            <span class="badge seat-{{ seat.tier }} text-dark">{{ seat.seat_number }}</span>
+        {% empty %}
+            {{ booking.seats_booked }} seat(s)
+        {% endfor %}
+        {% if booking.total_price > 0 %} | Total: <strong>₹{{ booking.total_price }}</strong>{% endif %}
+    </li>
+    {% empty %}
+    <li class="list-group-item">You have no bookings.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

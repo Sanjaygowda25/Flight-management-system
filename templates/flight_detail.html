@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ flight.airline }} — Flight {{ flight.flight_number }}</h2>
+<p><strong>From:</strong> {{ flight.origin }}</p>
+<p><strong>To:</strong> {{ flight.destination }}</p>
+<p><strong>Departure:</strong> {{ flight.departure_time }}</p>
+<p><strong>Arrival:</strong> {{ flight.arrival_time }}</p>
+<p>
+    <strong>Seats:</strong>
+    <span class="badge bg-success">{{ flight.available_seats }} available</span>
+    <span class="badge bg-secondary">{{ booked_count }} already booked</span>
+    <span class="text-muted">(total {{ flight.total_seats }})</span>
+</p>
+<p><strong>Seat Prices:</strong></p>
+<ul>
+    <li><span class="legend-box seat-high"></span> High (front rows): ₹{{ flight.price_high }}</li>
+    <li><span class="legend-box seat-medium"></span> Medium (middle rows): ₹{{ flight.price_medium }}</li>
+    <li><span class="legend-box seat-low"></span> Low (back rows): ₹{{ flight.price_low }}</li>
+</ul>
+<a href="{% url 'book_flight' flight.id %}" class="btn btn-success">Select Seats & Book</a>
+<a href="{% url 'home' %}" class="btn btn-outline-secondary">Back</a>
+{% endblock %}

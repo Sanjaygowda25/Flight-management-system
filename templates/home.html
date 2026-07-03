@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Available Flights</h2>
+
+<!-- Search: from where and to where the user wants to go -->
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <label class="form-label">From</label>
+        <input list="origin-list" name="origin" class="form-control" placeholder="Origin city" value="{{ selected_origin }}">
+        <datalist id="origin-list">
+            {% for o in origins %}<option value="{{ o }}">{% endfor %}
+        </datalist>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">To</label>
+        <input list="destination-list" name="destination" class="form-control" placeholder="Destination city" value="{{ selected_destination }}">
+        <datalist id="destination-list">
+            {% for d in destinations %}<option value="{{ d }}">{% endfor %}
+        </datalist>
+    </div>
+    <div class="col-md-4 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Search Flights</button>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="row">
+    {% for flight in flights %}
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ flight.airline }} <span class="text-muted">{{ flight.flight_number }}</span></h5>
+                <p class="card-text">
+                    {{ flight.origin }} → {{ flight.destination }}<br>
+                    Departure: {{ flight.departure_time|date:"M d, Y H:i" }}<br>
+                    Arrival: {{ flight.arrival_time|date:"M d, Y H:i" }}<br>
+                    <span class="badge bg-success">{{ flight.available_seats }} seats available</span>
+                    <span class="text-muted">of {{ flight.total_seats }}</span>
+                </p>
+                <p class="card-text">
+                    Fares from:
+                    <span class="badge seat-low text-dark">Low ₹{{ flight.price_low }}</span>
+                    <span class="badge seat-medium text-dark">Medium ₹{{ flight.price_medium }}</span>
+                    <span class="badge seat-high text-dark">High ₹{{ flight.price_high }}</span>
+                </p>
+                <a href="{% url 'flight_detail' flight.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                <a href="{% url 'book_flight' flight.id %}" class="btn btn-success btn-sm">Book Now</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No flights found{% if selected_origin or selected_destination %} for your search. <a href="{% url 'home' %}">Show all flights</a>{% endif %}.</p>
+    {% endfor %}
+</div>
+{% endblock %}

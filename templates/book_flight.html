@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Select Your Seats — {{ flight.airline }} {{ flight.flight_number }} ({{ flight.origin }} → {{ flight.destination }})</h2>
+
+<div class="mb-3">
+    <span class="me-3"><span class="legend-box seat-high"></span> High ₹{{ flight.price_high }}</span>
+    <span class="me-3"><span class="legend-box seat-medium"></span> Medium ₹{{ flight.price_medium }}</span>
+    <span class="me-3"><span class="legend-box seat-low"></span> Low ₹{{ flight.price_low }}</span>
+    <span class="me-3"><span class="legend-box seat-booked" style="background:#e9ecef;"></span> Already Booked</span>
+    <span><span class="legend-box" style="border:2px solid #dc3545;"></span> Your Selection</span>
+</div>
+
+<form method="post" id="bookingForm">
+    {% csrf_token %}
+    <div class="card p-3 mb-3" style="max-width: 480px;">
+        <div class="text-center text-muted mb-2">✈ FRONT OF PLANE ✈</div>
+        {% for row, seats in seat_rows.items %}
+        <div class="text-nowrap">
+            <span class="text-muted me-2" style="width:24px; display:inline-block;">{{ row }}</span>
+            {% for seat in seats %}
+                <span class="seat seat-{{ seat.tier }} {% if seat.is_booked %}seat-booked{% endif %}"
+                      {% if not seat.is_booked %}data-seat-id="{{ seat.id }}" data-price="{{ seat.price }}"{% endif %}
+                      title="{{ seat.seat_number }} - {{ seat.get_tier_display }} ₹{{ seat.price }}{% if seat.is_booked %} (Booked){% endif %}">
+                    {{ seat.seat_number }}
+                </span>
+                {% if forloop.counter == 3 %}<span class="aisle"></span>{% endif %}
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="seatInputs"></div>
+
+    <div class="alert alert-info" style="max-width:480px;">
+        Selected seats: <strong id="selectedList">none</strong><br>
+        Total price: <strong>₹<span id="totalPrice">0</span></strong>
+    </div>
+
+    <button type="submit" class="btn btn-primary" id="confirmBtn" disabled>Confirm Booking</button>
+    <a href="{% url 'flight_detail' flight.id %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<script>
+const selected = new Map();  // seatId -> {number, price}
+
+document.querySelectorAll('.seat[data-seat-id]').forEach(el => {
+    el.addEventListener('click', () => {
+        const id = el.dataset.seatId;
+        if (selected.has(id)) {
+            selected.delete(id);
+            el.classList.remove('seat-selected');
+        } else {
+            selected.set(id, {number: el.textContent.trim(), price: parseFloat(el.dataset.price)});
+            el.classList.add('seat-selected');
+        }
+        updateSummary();
+    });
+});
+
+function updateSummary() {
+    const names = [], inputs = [];
+    let total = 0;
+    selected.forEach((v, id) => {
+        names.push(v.number);
+        total += v.price;
+        inputs.push(`<input type="hidden" name="seats" value="${id}">`);
+    });
+    document.getElementById('selectedList').textContent = names.length ? names.join(', ') : 'none';
+    document.getElementById('totalPrice').textContent = total.toFixed(2);
+    document.getElementById('seatInputs').innerHTML = inputs.join('');
+    document.getElementById('confirmBtn').disabled = names.length === 0;
+}
+</script>
+{% endblock %}

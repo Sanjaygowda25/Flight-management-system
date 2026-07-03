@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card border-danger" style="max-width: 560px;">
+    <div class="card-header bg-danger text-white">⚠ Confirm Flight Deletion</div>
+    <div class="card-body">
+        <p>You are about to delete:</p>
+        <h5>{{ flight.airline }} {{ flight.flight_number }}</h5>
+        <p>
+            {{ flight.origin }} → {{ flight.destination }}<br>
+            Departure: {{ flight.departure_time|date:"M d, Y H:i" }}
+        </p>
+        {% with count=flight.booking_set.count %}
+        {% if count > 0 %}
+            <div class="alert alert-warning">
+                This flight has <strong>{{ count }} user booking(s)</strong>.
+                Deleting it will <strong>cancel all of them</strong>.
+            </div>
+        {% else %}
+            <p class="text-muted">No user bookings on this flight.</p>
+        {% endif %}
+        {% endwith %}
+        <form method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete Flight</button>
+        </form>
+        <a href="{% url 'manage_flights' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</div>
+{% endblock %}
